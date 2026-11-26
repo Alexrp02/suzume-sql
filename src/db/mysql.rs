@@ -52,11 +52,12 @@ impl DatabaseEngine for MysqlEngine {
     }
 
     fn current_schema(&mut self) -> Result<SchemaName, DbError> {
-        let name: Option<String> = self
+        let name: Option<Option<String>> = self
             .conn
             .query_first("SELECT DATABASE()")
             .map_err(|e| DbError::Schema(e.to_string()))?;
-        name.map(SchemaName::new)
+        name.flatten()
+            .map(SchemaName::new)
             .ok_or_else(|| DbError::Schema("no database is selected".to_string()))
     }
 
